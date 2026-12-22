@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BharatBus AI — Smart Public Transport & Intelligent Travel Comparison</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #f4f6f9; }
+    .fade-in { animation: fadeIn 0.28s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-ring {
+      animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      70% { transform: scale(1.8); opacity: 0; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .seat-btn { transition: all 0.15s ease; }
+    .seat-btn:hover:not(:disabled) { transform: scale(1.06); }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- TOP DEMO NOTICE BANNER -->
+  <div class="bg-brand-900 text-blue-100 text-xs py-1.5 px-4 text-center flex items-center justify-center gap-2">
+    <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+    <span><strong>Demo Mode / Simulated Preview:</strong> Prices, GPS locations, crowd occupancy, and AI predictions use clearly labeled demonstration data for preview purposes.</span>
+  </div>
+
+  <!-- NAVIGATION BAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Logo -->
+        <button onclick="switchTab('search')" class="flex items-center gap-2.5 text-left focus:outline-none shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-white shadow-md">
+            <i data-lucide="bus" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">
+              BharatBus <span class="text-brand-600">AI</span>
+            </div>
+            <div class="text-[10px] font-medium text-slate-500 uppercase tracking-wider mt-0.5">
+              Smart Travel Comparison
+            </div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden lg:flex items-center gap-1" id="desktop-nav">
+          <button data-tab="search" onclick="switchTab('search')" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span data-i18n="nav_search">Search & Compare</span>
+          </button>
+          <button data-tab="ai" onclick="switchTab('ai')" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span data-i18n="nav_ai">AI Insights</span>
+          </button>
+          <button data-tab="tracking" onclick="switchTab('tracking')" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span data-i18n="nav_tracking">Live Tracking</span>
+          </button>
+          <button data-tab="budget" onclick="switchTab('budget')" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+            <span data-i18n="nav_budget">Budget Planner</span>
+          </button>
+          <button data-tab="safety" onclick="switchTab('safety')" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span data-i18n="nav_safety">Safety & Pass</span>
+          </button>
+          <button data-tab="admin" onclick="switchTab('admin')" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span data-i18n="nav_admin">Admin / Driver</span>
+          </button>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Language Switcher -->
+          <div class="relative">
+            <select id="lang-select" onchange="changeLanguage(this.value)" aria-label="Select Language"
+              class="appearance-none bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg pl-3 pr-7 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+              <option value="en">EN · English</option>
+              <option value="ta">TA · தமிழ்</option>
+              <option value="hi">HI · हिन्दी</option>
+              <option value="te">TE · తెలుగు</option>
+              <option value="kn">KN · ಕನ್ನಡ</option>
+              <option value="ml">ML · മലയാളം</option>
+              <option value="mr">MR · मराठी</option>
+              <option value="bn">BN · বাংলা</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+
+          <!-- Login / Profile Button -->
+          <button onclick="openAuthModal()" id="auth-btn"
+            class="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition-colors shadow-sm">
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span class="hidden sm:inline" data-i18n="login">Login</span>
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Dropdown -->
+      <div id="mobile-nav" class="hidden lg:hidden pb-3 pt-1 border-t border-slate-100 space-y-1">
+        <button data-tab="search" onclick="switchTab('search'); toggleMobileMenu()" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="search" class="w-4 h-4"></i> <span data-i18n="nav_search">Search & Compare</span></button>
+        <button data-tab="ai" onclick="switchTab('ai'); toggleMobileMenu()" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i> <span data-i18n="nav_ai">AI Insights</span></button>
+        <button data-tab="tracking" onclick="switchTab('tracking'); toggleMobileMenu()" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4"></i> <span data-i18n="nav_tracking">Live Tracking</span></button>
+        <button data-tab="budget" onclick="switchTab('budget'); toggleMobileMenu()" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="wallet" class="w-4 h-4"></i> <span data-i18n="nav_budget">Budget Planner</span></button>
+        <button data-tab="safety" onclick="switchTab('safety'); toggleMobileMenu()" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i> <span data-i18n="nav_safety">Safety & Pass</span></button>
+        <button data-tab="admin" onclick="switchTab('admin'); toggleMobileMenu()" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span data-i18n="nav_admin">Admin / Driver</span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 w-full">
+
+    <!-- ===================================================== -->
+    <!-- TAB 1: SEARCH & MULTI-PLATFORM COMPARISON             -->
+    <!-- ===================================================== -->
+    <section id="tab-search" class="tab-section fade-in">
+      <!-- HERO SECTION -->
+      <div class="bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white py-10 sm:py-12 px-4 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+        <div class="max-w-7xl mx-auto relative z-10">
+          <div class="text-center max-w-3xl mx-auto mb-8">
+            <span class="inline-flex items-center gap-1.5 bg-white/15 border border-white/20 text-blue-100 text-xs font-semibold px-3 py-1 rounded-full mb-4">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+              <span data-i18n="hero_badge">10+ Booking Platforms · AI Fare Transparency · Demo Data</span>
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3" data-i18n="hero_title">
+              Compare Every Bus Across India in One Search
+            </h1>
+            <p class="text-xs sm:text-sm font-semibold tracking-wider uppercase text-blue-200">
+              ONE SEARCH → MULTIPLE PLATFORMS → COMPLETE FARE TRANSPARENCY
+            </p>
+          </div>
+
+          <!-- SEARCH CARD -->
+          <form id="search-form" onsubmit="handleSearch(event)" class="bg-white rounded-2xl shadow-xl p-4 sm:p-5 text-slate-800 max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+              <!-- From City -->
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" data-i18n="from_label">From City</label>
+                <div class="relative">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-brand-600 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <select id="from-city" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="Chennai" selected>Chennai, TN</option>
+                    <option value="Bangalore">Bangalore, KA</option>
+                    <option value="Mumbai">Mumbai, MH</option>
+                    <option value="Hyderabad">Hyderabad, TS</option>
+                    <option value="Delhi">Delhi, DL</option>
+                    <option value="Coimbatore">Coimbatore, TN</option>
+                    <option value="Kochi">Kochi, KL</option>
+                    <option value="Madurai">Madurai, TN</option>
+                    <option value="Pune">Pune, MH</option>
+                    <option value="Vijayawada">Vijayawada, AP</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Swap Button -->
+              <div class="hidden lg:flex lg:col-span-1 justify-center pb-1">
+                <button type="button" onclick="swapCities()" title="Swap cities" class="p-2.5 rounded-full bg-slate-100 hover:bg-brand-50 text-brand-600 border border-slate-200 transition-colors">
+                  <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- To City -->
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" data-i18n="to_label">Destination City</label>
+                <div class="relative">
+                  <i data-lucide="navigation" class="w-4 h-4 text-emerald-600 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <select id="to-city" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="Bangalore" selected>Bangalore, KA</option>
+                    <option value="Chennai">Chennai, TN</option>
+                    <option value="Pune">Pune, MH</option>
+                    <option value="Vijayawada">Vijayawada, AP</option>
+                    <option value="Madurai">Madurai, TN</option>
+                    <option value="Hyderabad">Hyderabad, TS</option>
+                    <option value="Kochi">Kochi, KL</option>
+                    <option value="Coimbatore">Coimbatore, TN</option>
+                    <option value="Mumbai">Mumbai, MH</option>
+                    <option value="Delhi">Delhi, DL</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Date -->
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" data-i18n="date_label">Journey Date</label>
+                <input type="date" id="journey-date" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+
+              <!-- Passengers -->
+              <div class="lg:col-span-1">
+                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" data-i18n="pax_label">Pax</label>
+                <select id="passengers" class="w-full px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5+</option>
+                </select>
+              </div>
+
+              <!-- Search Button -->
+              <div class="lg:col-span-2">
+                <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm">
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                  <span data-i18n="search_btn">Search Buses</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Popular Routes Pills -->
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-semibold text-slate-500 mr-1" data-i18n="popular_routes">Popular Routes:</span>
+              <button type="button" onclick="quickRoute('Chennai','Bangalore')" class="px-3 py-1 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold border border-brand-200 transition-colors">Chennai → Bangalore</button>
+              <button type="button" onclick="quickRoute('Mumbai','Pune')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 font-medium border border-slate-200 transition-colors">Mumbai → Pune</button>
+              <button type="button" onclick="quickRoute('Hyderabad','Vijayawada')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 font-medium border border-slate-200 transition-colors">Hyderabad → Vijayawada</button>
+              <button type="button" onclick="quickRoute('Chennai','Madurai')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 font-medium border border-slate-200 transition-colors">Chennai → Madurai</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- RESULTS & COMPARISON CONTAINER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Savings Summary Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6" id="savings-summary">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Filters & Sorting Bar -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 mb-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 uppercase mr-1 flex items-center gap-1"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Filters:</span>
+            <select id="filter-type" onchange="renderResults()" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="all">All Bus Types</option>
+              <option value="AC Sleeper">AC Sleeper</option>
+              <option value="Volvo">Volvo Multi-Axle</option>
+              <option value="Semi-Sleeper">Semi-Sleeper</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-brand-50">
+              <input type="checkbox" id="filter-wheelchair" onchange="renderResults()" class="rounded text-brand-600 focus:ring-brand-500">
+              <i data-lucide="accessibility" class="w-3.5 h-3.5 text-brand-600"></i> Wheelchair Accessible
+            </label>
+            <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-pink-50">
+              <input type="checkbox" id="filter-women" onchange="renderResults()" class="rounded text-pink-600 focus:ring-pink-500">
+              <i data-lucide="heart-handshake" class="w-3.5 h-3.5 text-pink-600"></i> Women-Friendly Verified
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 uppercase">Sort by:</span>
+            <select id="sort-by" onchange="renderResults()" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="finalPrice">Lowest Final Price</option>
+              <option value="rating">Highest Rating</option>
+              <option value="duration">Fastest Duration</option>
+              <option value="punctuality">Highest Punctuality</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Comparison Cards List -->
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span id="route-heading">Chennai → Bangalore</span>
+            <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Demo Data</span>
+          </h2>
+          <span class="text-xs font-medium text-slate-500" id="result-count">Showing 10 platforms</span>
+        </div>
+
+        <div id="comparison-list" class="space-y-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Compact Comparison Matrix Table -->
+        <div class="mt-10 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Side-by-Side Platform Price Matrix</h3>
+              <p class="text-xs text-slate-500">Transparent comparison across private & government booking platforms (Simulated Demo Fares)</p>
+            </div>
+            <span class="text-[11px] font-semibold bg-blue-50 text-brand-700 border border-blue-200 px-2.5 py-1 rounded-full">Hidden Charges Detector Active</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">Platform</th>
+                  <th class="px-4 py-3">Bus Type</th>
+                  <th class="px-4 py-3">Timing</th>
+                  <th class="px-4 py-3 text-right">Base Fare</th>
+                  <th class="px-4 py-3 text-right">Fees + Tax</th>
+                  <th class="px-4 py-3 text-right">Discount</th>
+                  <th class="px-4 py-3 text-right">Final Payable</th>
+                  <th class="px-4 py-3 text-center">Seats</th>
+                </tr>
+              </thead>
+              <tbody id="matrix-tbody" class="divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 2: AI INSIGHTS, PRICE PREDICTION & PUNCTUALITY    -->
+    <!-- ===================================================== -->
+    <section id="tab-ai" class="tab-section hidden fade-in">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-6 h-6 text-brand-600"></i>
+              AI Smart Travel Insights & Predictions
+            </h1>
+            <p class="text-sm text-slate-500 mt-0.5">Machine-learning style recommendations, price trends, crowd levels & carbon savings — labeled as <strong class="text-amber-700">Estimates (Demo Data)</strong>.</p>
+          </div>
+          <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full">Simulated AI Analytics</span>
+        </div>
+
+        <!-- AI Recommendation Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8" id="ai-rec-cards">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Price Prediction Chart + Carbon Comparison -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <!-- Price Drop Prediction -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="trending-down" class="w-5 h-5 text-emerald-600"></i>
+                  AI Ticket Price Drop Prediction
+                </h2>
+                <p class="text-xs text-slate-500">Historical 14-day & predicted 7-day average fare trend (Estimate only, not guaranteed)</p>
+              </div>
+              <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Recommendation: Book Now
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 mb-5">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Current Lowest</div>
+                <div class="text-xl font-extrabold text-slate-900 mt-0.5" id="ai-current-price">₹680</div>
+              </div>
+              <div class="bg-blue-50 rounded-xl p-3 border border-blue-100">
+                <div class="text-[11px] font-semibold text-brand-700 uppercase">Predicted Range</div>
+                <div class="text-xl font-extrabold text-brand-800 mt-0.5">₹660 – ₹890</div>
+              </div>
+              <div class="bg-amber-50 rounded-xl p-3 border border-amber-100">
+                <div class="text-[11px] font-semibold text-amber-700 uppercase">Trend Outlook</div>
+                <div class="text-sm font-bold text-amber-800 mt-1.5">Likely +14% near weekend</div>
+              </div>
+            </div>
+
+            <!-- Inline SVG Interactive Line Chart -->
+            <div class="w-full overflow-x-auto">
+              <div class="min-w-[500px]">
+                <svg id="price-chart" viewBox="0 0 640 210" class="w-full h-52">
+                  <!-- Grid lines -->
+                  <line x1="45" y1="20" x2="620" y2="20" stroke="#e2e8f0" stroke-dasharray="4"/>
+                  <line x1="45" y1="65" x2="620" y2="65" stroke="#e2e8f0" stroke-dasharray="4"/>
+                  <line x1="45" y1="110" x2="620" y2="110" stroke="#e2e8f0" stroke-dasharray="4"/>
+                  <line x1="45" y1="155" x2="620" y2="155" stroke="#e2e8f0" stroke-dasharray="4"/>
+                  <!-- Y labels -->
+                  <text x="38" y="24" text-anchor="end" font-size="10" fill="#64748b">₹1000</text>
+                  <text x="38" y="69" text-anchor="end" font-size="10" fill="#64748b">₹850</text>
+                  <text x="38" y="114" text-anchor="end" font-size="10" fill="#64748b">₹700</text>
+                  <text x="38" y="159" text-anchor="end" font-size="10" fill="#64748b">₹550</text>
+                  <!-- Today vertical divider -->
+                  <line x1="415" y1="15" x2="415" y2="170" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4"/>
+                  <text x="415" y="12" text-anchor="middle" font-size="10" font-weight="700" fill="#2563eb">Today</text>
+                  <!-- Historical Area -->
+                  <polygon points="55,105 115,120 175,95 235,115 295,128 355,118 415,116 415,170 55,170" fill="rgba(37,99,235,0.12)"/>
+                  <!-- Historical Line -->
+                  <polyline fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                    points="55,105 115,120 175,95 235,115 295,128 355,118 415,116"/>
+                  <!-- Predicted Line -->
+                  <polyline fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,5" stroke-linecap="round" stroke-linejoin="round"
+                    points="415,116 475,92 535,68 595,52"/>
+                  <!-- Data dots -->
+                  <circle cx="55" cy="105" r="4" fill="#2563eb"/>
+                  <circle cx="115" cy="120" r="4" fill="#2563eb"/>
+                  <circle cx="175" cy="95" r="4" fill="#2563eb"/>
+                  <circle cx="235" cy="115" r="4" fill="#2563eb"/>
+                  <circle cx="295" cy="128" r="4" fill="#2563eb"/>
+                  <circle cx="355" cy="118" r="4" fill="#2563eb"/>
+                  <circle cx="415" cy="116" r="5" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+                  <circle cx="475" cy="92" r="4" fill="#f59e0b"/>
+                  <circle cx="535" cy="68" r="4" fill="#f59e0b"/>
+                  <circle cx="595" cy="52" r="4" fill="#f59e0b"/>
+                  <!-- X labels -->
+                  <text x="55" y="188" text-anchor="middle" font-size="10" fill="#64748b">-12d</text>
+                  <text x="175" y="188" text-anchor="middle" font-size="10" fill="#64748b">-8d</text>
+                  <text x="295" y="188" text-anchor="middle" font-size="10" fill="#64748b">-4d</text>
+                  <text x="415" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Now</text>
+                  <text x="535" y="188" text-anchor="middle" font-size="10" fill="#b45309">+3d</text>
+                  <text x="595" y="188" text-anchor="middle" font-size="10" fill="#b45309">+5d</text>
+                </svg>
+              </div>
+            </div>
+            <div class="flex items-center gap-5 text-xs text-slate-600 mt-1">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-brand-600 rounded"></span> Historical Avg Fare</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-amber-500 rounded border-b border-dashed"></span> Predicted Fare (Estimate)</span>
+            </div>
+          </div>
+
+          <!-- Carbon Footprint Comparison -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
+                <i data-lucide="leaf" class="w-5 h-5 text-emerald-600"></i>
+                Carbon Footprint Comparison
+              </h2>
+              <p class="text-xs text-slate-500 mb-5">Estimated CO₂ emissions per passenger (345 km demo route)</p>
+
+              <div class="space-y-4">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-emerald-700 flex items-center gap-1">Electric / Public Bus</span>
+                    <span>9.2 kg CO₂</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                    <div class="bg-emerald-500 h-3 rounded-full" style="width: 16%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-slate-700">AC Sleeper Bus</span>
+                    <span>14.8 kg CO₂</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                    <div class="bg-brand-500 h-3 rounded-full" style="width: 26%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-slate-700">Petrol Car (Solo)</span>
+                    <span>58.5 kg CO₂</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                    <div class="bg-amber-500 h-3 rounded-full" style="width: 82%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-slate-700">Domestic Flight</span>
+                    <span>72.0 kg CO₂</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                    <div class="bg-rose-500 h-3 rounded-full" style="width: 100%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-900">
+              <div class="font-bold flex items-center gap-1.5 mb-0.5"><i data-lucide="sprout" class="w-4 h-4 text-emerald-600"></i> You save ~43.7 kg CO₂!</div>
+              Choosing a bus over driving solo cuts estimated trip emissions by up to 75%.
+            </div>
+          </div>
+        </div>
+
+        <!-- Punctuality & Crowd Detection Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="clock" class="w-5 h-5 text-brand-600"></i>
+              Bus Punctuality, Reliability Score & AI Crowd Detection
+            </h3>
+            <span class="text-xs text-slate-500">Demo scores based on simulated historical arrival data</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3">Platform / Operator</th>
+                  <th class="px-5 py-3">Punctuality Score</th>
+                  <th class="px-5 py-3">On-Time %</th>
+                  <th class="px-5 py-3">Avg. Delay</th>
+                  <th class="px-5 py-3">AI Crowd Level</th>
+                  <th class="px-5 py-3">Reliability</th>
+                </tr>
+              </thead>
+              <tbody id="punctuality-tbody" class="divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 3: LIVE GPS TRACKING (SIMULATED DEMO MODE)        -->
+    <!-- ===================================================== -->
+    <section id="tab-tracking" class="tab-section hidden fade-in">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-6 h-6 text-brand-600"></i>
+              Live GPS Bus Tracking
+            </h1>
+            <p class="text-sm text-slate-500 mt-0.5">Real-time route progress, nearby stops & AI arrival prediction.</p>
+          </div>
+          <span class="inline-flex items-center gap-2 bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold px-3.5 py-1.5 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            Simulated GPS Feed (Demo Mode)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Visual Route Map Simulation -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <div class="text-sm font-bold text-slate-900">IntrCity SmartBus · TN-01-AN-4821</div>
+                <div class="text-xs text-slate-500">Chennai CMBT → Bangalore Majestic (NH-48)</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleSimulation()" id="sim-toggle-btn" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                  <i data-lucide="pause" class="w-3.5 h-3.5"></i> Pause Simulation
+                </button>
+              </div>
+            </div>
+
+            <!-- Simulated Interactive Map Canvas -->
+            <div class="relative bg-slate-100 rounded-xl border border-slate-200 h-72 overflow-hidden flex items-center justify-center p-6">
+              <!-- Map Grid Pattern -->
+              <div class="absolute inset-0 opacity-40" style="background-image: linear-gradient(#cbd5e1 1px, transparent 1px), linear-gradient(90deg, #cbd5e1 1px, transparent 1px); background-size: 32px 32px;"></div>
+              <!-- Curved Highway SVG -->
+              <svg viewBox="0 0 600 180" class="w-full h-full relative z-10">
+                <path d="M 40 130 C 160 130, 200 50, 310 75 C 420 100, 470 50, 560 45" fill="none" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>
+                <path d="M 40 130 C 160 130, 200 50, 310 75 C 420 100, 470 50, 560 45" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="8,8"/>
+                <!-- Active Completed Path -->
+                <path id="map-progress-path" d="M 40 130 C 160 130, 200 50, 310 75 C 420 100, 470 50, 560 45" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round" stroke-dasharray="620" stroke-dashoffset="320"/>
+                <!-- Stops -->
+                <circle cx="40" cy="130" r="8" fill="#1e3a8a" stroke="#fff" stroke-width="2"/>
+                <text x="40" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Chennai</text>
+
+                <circle cx="170" cy="95" r="6" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
+                <text x="170" y="120" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Vellore</text>
+
+                <circle cx="310" cy="75" r="6" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
+                <text x="310" y="55" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Krishnagiri</text>
+
+                <circle cx="445" cy="74" r="6" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
+                <text x="445" y="98" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Hosur</text>
+
+                <circle cx="560" cy="45" r="8" fill="#10b981" stroke="#fff" stroke-width="2"/>
+                <text x="550" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Bangalore</text>
+
+                <!-- Animated Bus Marker -->
+                <g id="bus-marker" transform="translate(290, 72)">
+                  <circle cx="0" cy="0" r="14" fill="#2563eb" opacity="0.25" class="pulse-ring"/>
+                  <circle cx="0" cy="0" r="9" fill="#2563eb" stroke="#fff" stroke-width="2.5"/>
+                </g>
+              </svg>
+              <!-- Traffic Overlay Chip -->
+              <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold shadow-sm flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Traffic: Moderate near Hosur
+              </div>
+              <div class="absolute top-3 right-3 bg-white/95 backdrop-blur border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold shadow-sm">
+                Speed: <span id="sim-speed" class="text-brand-700 font-bold">68 km/h</span>
+              </div>
+            </div>
+
+            <!-- Live Stats Row -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                <div class="text-[11px] font-semibold text-slate-500">Progress</div>
+                <div class="text-lg font-extrabold text-brand-700" id="sim-progress">52%</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                <div class="text-[11px] font-semibold text-slate-500">Distance Left</div>
+                <div class="text-lg font-extrabold text-slate-900" id="sim-dist">166 km</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                <div class="text-[11px] font-semibold text-slate-500">Est. Remaining</div>
+                <div class="text-lg font-extrabold text-slate-900" id="sim-time">2h 48m</div>
+              </div>
+              <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-100">
+                <div class="text-[11px] font-semibold text-emerald-700">AI Predicted ETA</div>
+                <div class="text-lg font-extrabold text-emerald-800">05:40 AM</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Route Timeline -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <i data-lucide="route" class="w-4 h-4 text-brand-600"></i> Stop-by-Stop Timeline
+            </h3>
+            <ol class="relative border-l-2 border-slate-200 ml-3 space-y-5 text-sm">
+              <li class="ml-5">
+                <span class="absolute -left-2.5 w-4 h-4 rounded-full bg-brand-600 ring-4 ring-white"></span>
+                <div class="font-bold text-slate-900">Chennai (CMBT)</div>
+                <div class="text-xs text-slate-500">Departed · 10:30 PM (On Time)</div>
+              </li>
+              <li class="ml-5">
+                <span class="absolute -left-2.5 w-4 h-4 rounded-full bg-brand-600 ring-4 ring-white"></span>
+                <div class="font-bold text-slate-900">Vellore Bypass</div>
+                <div class="text-xs text-slate-500">Passed · 12:55 AM</div>
+              </li>
+              <li class="ml-5">
+                <span class="absolute -left-2.5 w-4 h-4 rounded-full bg-amber-500 ring-4 ring-amber-100"></span>
+                <div class="font-bold text-brand-700">Krishnagiri Toll (Current)</div>
+                <div class="text-xs text-amber-700 font-medium">Passing now · Demo GPS</div>
+              </li>
+              <li class="ml-5">
+                <span class="absolute -left-2.5 w-4 h-4 rounded-full bg-slate-300 ring-4 ring-white"></span>
+                <div class="font-semibold text-slate-600">Hosur Bus Stand</div>
+                <div class="text-xs text-slate-400">ETA · 04:30 AM (Moderate traffic)</div>
+              </li>
+              <li class="ml-5">
+                <span class="absolute -left-2.5 w-4 h-4 rounded-full bg-emerald-500 ring-4 ring-white"></span>
+                <div class="font-bold text-slate-900">Bangalore (Majestic)</div>
+                <div class="text-xs text-emerald-700 font-medium">Predicted ETA · 05:40 AM</div>
+              </li>
+            </ol>
+            <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500 flex items-center gap-2">
+              <i data-lucide="info" class="w-4 h-4 text-brand-600 shrink-0"></i>
+              Weather Alert: Light drizzle expected near Hosur. Delay risk: Low (+8 mins).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 4: AI TRAVEL BUDGET PLANNER                       -->
+    <!-- ===================================================== -->
+    <section id="tab-budget" class="tab-section hidden fade-in">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+          <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="wallet" class="w-6 h-6 text-brand-600"></i>
+            AI Travel Budget Planner & Cost Calculator
+          </h1>
+          <p class="text-sm text-slate-500 mt-0.5">Plan your total trip expenditure including tickets, food, local transport, and luggage fees.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Input Panel -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <h2 class="text-base font-bold text-slate-900">Trip Budget Inputs</h2>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Total Travel Budget (₹)</label>
+              <input type="number" id="budget-total" value="1500" min="300" step="50" oninput="calculateBudget()"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Food Expenses (₹)</label>
+                <input type="number" id="budget-food" value="250" min="0" step="50" oninput="calculateBudget()"
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Local Transport (₹)</label>
+                <input type="number" id="budget-local" value="150" min="0" step="20" oninput="calculateBudget()"
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Luggage Charges (₹)</label>
+                <input type="number" id="budget-luggage" value="0" min="0" step="50" oninput="calculateBudget()"
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Passengers</label>
+                <select id="budget-pax" onchange="calculateBudget()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="1">1 Passenger</option>
+                  <option value="2">2 Passengers</option>
+                  <option value="3">3 Passengers</option>
+                </select>
+              </div>
+            </div>
+            <div class="bg-blue-50 rounded-xl p-4 border border-blue-100 mt-2">
+              <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>Max Affordable Ticket / Pax</span>
+                <span class="text-brand-800 font-bold text-sm" id="budget-max-ticket">₹1,100</span>
+              </div>
+              <div class="flex justify-between text-xs font-semibold text-slate-600">
+                <span>Est. Remaining (with cheapest bus)</span>
+                <span class="text-emerald-700 font-bold text-sm" id="budget-remaining">₹420</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recommended Buses Within Budget -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-bold text-slate-900">Buses Fitting Your Budget</h2>
+              <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full" id="budget-match-count">10 options match</span>
+            </div>
+            <div id="budget-results" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 5: WOMEN SAFETY & STUDENT DIGITAL BUS PASS        -->
+    <!-- ===================================================== -->
+    <section id="tab-safety" class="tab-section hidden fade-in">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+          <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-6 h-6 text-brand-600"></i>
+            Women Passenger Safety & Student Digital Bus Pass
+          </h1>
+          <p class="text-sm text-slate-500 mt-0.5">Instant emergency tools, live location sharing, and digital concession bus pass preview.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Women Safety Panel -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="heart-handshake" class="w-5 h-5 text-pink-600"></i>
+                Emergency SOS & Safety Tools
+              </h2>
+              <span class="text-[11px] font-bold bg-pink-50 text-pink-700 border border-pink-200 px-2.5 py-1 rounded-full">24x7 Support</span>
+            </div>
+
+            <button onclick="triggerSOS()" class="w-full bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white font-extrabold py-4 rounded-2xl shadow-lg flex items-center justify-center gap-3 text-base transition-transform active:scale-95">
+              <i data-lucide="siren" class="w-6 h-6"></i>
+              TRIGGER EMERGENCY SOS (DEMO)
+            </button>
+
+            <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div class="font-extrabold text-rose-600 text-base">112</div>
+                <div class="text-slate-600 font-medium">National Emergency</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div class="font-extrabold text-pink-600 text-base">181</div>
+                <div class="text-slate-600 font-medium">Women Helpline</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div class="font-extrabold text-brand-700 text-base">100</div>
+                <div class="text-slate-600 font-medium">Police Control</div>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-700 uppercase">Share Live Trip Link</span>
+                <button onclick="copyShareLink()" class="text-xs font-semibold text-brand-600 hover:text-brand-800 flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
+                </button>
+              </div>
+              <input type="text" readonly value="https://bharatbus.ai/track/DEMO-TN01AN4821"
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600 font-mono">
+            </div>
+
+            <div class="border-t border-slate-100 pt-4">
+              <h3 class="text-xs font-bold text-slate-700 uppercase mb-2">Trusted Contacts (Demo)</h3>
+              <div id="contacts-list" class="space-y-2 mb-3">
+                <div class="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 text-xs">
+                  <span><strong>Priya Sharma</strong> (Sister) · +91 98400 11223</span>
+                  <span class="text-emerald-600 font-semibold">Verified</span>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="new-contact-name" placeholder="Contact Name" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                <input type="text" id="new-contact-phone" placeholder="Mobile Number" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                <button onclick="addTrustedContact()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">Add</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Digital Bus Pass -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="id-card" class="w-5 h-5 text-brand-600"></i>
+                Student Digital Bus Pass
+              </h2>
+              <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Preview</span>
+            </div>
+
+            <!-- Live Preview Card -->
+            <div class="bg-gradient-to-br from-brand-800 to-brand-950 text-white rounded-2xl p-5 shadow-md flex items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="text-[10px] uppercase tracking-widest text-blue-200 font-bold">BharatBus AI · Concession Pass</div>
+                <div class="text-lg font-extrabold" id="pass-preview-name">Arjun Kumar</div>
+                <div class="text-xs text-blue-100" id="pass-preview-college">Anna University, Chennai</div>
+                <div class="text-xs text-blue-200 pt-1">Route: <strong class="text-white" id="pass-preview-route">Guindy ↔ CMBT</strong></div>
+                <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full mt-1">
+                  Valid till: Dec 2026 · 50% Concession (Demo)
+                </div>
+              </div>
+              <!-- Simulated QR SVG -->
+              <div class="bg-white p-2 rounded-xl shrink-0">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                  <rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2v2h-2zM19 14h2v2h-2z"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Form -->
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Student Full Name</label>
+                <input type="text" id="pass-name" value="Arjun Kumar" oninput="updateStudentPass()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-medium">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">College / Institution</label>
+                <input type="text" id="pass-college" value="Anna University, Chennai" oninput="updateStudentPass()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-medium">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Approved Daily Route</label>
+                <input type="text" id="pass-route" value="Guindy ↔ CMBT" oninput="updateStudentPass()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-medium">
+              </div>
+              <button onclick="showToast('Student Digital Pass application saved (Demo Mode).')" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl transition-colors">
+                Apply / Renew Digital Pass (Demo)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 6: ADMIN / DRIVER DASHBOARD PREVIEW               -->
+    <!-- ===================================================== -->
+    <section id="tab-admin" class="tab-section hidden fade-in">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="layout-dashboard" class="w-6 h-6 text-brand-600"></i>
+              Admin & Driver Dashboard Preview
+            </h1>
+            <p class="text-sm text-slate-500 mt-0.5">Operational analytics, active trips, student pass approvals & driver GPS controls (Demo Data).</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Active Buses</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">1,284</div>
+            <div class="text-xs text-emerald-600 font-semibold mt-1">↑ 94% on schedule</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Today's Comparisons</div>
+            <div class="text-2xl font-extrabold text-brand-700 mt-1">48,920</div>
+            <div class="text-xs text-slate-500 mt-1">Avg savings ₹142/ticket</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Pending Student Passes</div>
+            <div class="text-2xl font-extrabold text-amber-600 mt-1">37</div>
+            <div class="text-xs text-slate-500 mt-1">Awaiting verification</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Open SOS / Alerts</div>
+            <div class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+            <div class="text-xs text-emerald-600 font-semibold mt-1">All routes safe</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-3">Driver Trip Control (Simulated)</h3>
+          <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div>
+              <div class="font-bold text-slate-900">Trip #BB-4821 · Chennai CMBT → Bangalore Majestic</div>
+              <div class="text-xs text-slate-500">Assigned Driver: Karthik R. · Bus: TN-01-AN-4821 · GPS Sharing: Active</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="showToast('Trip status marked: On Time (Demo).')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">Mark On Time</button>
+              <button onclick="showToast('Traffic delay notification sent to passengers (Demo).')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">Report Delay</button>
+              <button onclick="showToast('Backup bus alert dispatched to control room (Demo).')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">Breakdown Alert</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="font-semibold text-slate-700">© 2026 BharatBus AI · AI-Powered Smart Public Transport System</div>
+      <div>All fares, GPS feeds, occupancy & AI scores shown are <strong class="text-slate-700">Demonstration Data</strong>.</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================== -->
+  <!-- SEAT SELECTION & QR TICKET MODAL                      -->
+  <!-- ===================================================== -->
+  <div id="seat-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 fade-in">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-200">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900" id="modal-bus-title">Select Your Seats</h3>
+          <p class="text-xs text-slate-500" id="modal-bus-subtitle">Platform · Route · Fare per seat</p>
+        </div>
+        <button onclick="closeSeatModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Seat Selection View -->
+      <div id="seat-picker-view" class="pt-4">
+        <div class="flex flex-wrap items-center gap-4 text-[11px] font-semibold text-slate-600 mb-4">
+          <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-slate-300 bg-white inline-block"></span> Available</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-brand-600 inline-block"></span> Selected</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-slate-300 inline-block"></span> Booked</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-pink-400 bg-pink-50 inline-block"></span> Ladies Only</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <div class="text-xs font-bold text-slate-600 uppercase mb-3 text-center">Lower Deck (Window / Aisle)</div>
+            <div id="lower-deck-grid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <div class="text-xs font-bold text-slate-600 uppercase mb-3 text-center">Upper Deck (Sleeper)</div>
+            <div id="upper-deck-grid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Boarding Point</label>
+            <select id="boarding-point" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-medium">
+              <option>CMBT Main Bus Stand (10:30 PM)</option>
+              <option>Koyambedu Omni (10:45 PM)</option>
+              <option>Poonamallee Bypass (11:10 PM)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Dropping Point</label>
+            <select id="dropping-point" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-medium">
+              <option>Electronic City (05:00 AM)</option>
+              <option>Silk Board (05:15 AM)</option>
+              <option>Majestic Bus Stand (05:40 AM)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+          <div>
+            <div class="text-xs text-slate-500">Selected Seats: <strong id="selected-seats-text" class="text-slate-800">None</strong></div>
+            <div class="text-lg font-extrabold text-brand-700">Total: <span id="selected-total-price">₹0</span></div>
+          </div>
+          <button onclick="confirmDemoBooking()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-md">
+            Confirm Demo Ticket
+          </button>
+        </div>
+      </div>
+
+      <!-- QR Ticket Confirmation View -->
+      <div id="qr-ticket-view" class="hidden pt-5 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+          <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h4 class="text-xl font-extrabold text-slate-900">Simulated Ticket Confirmed!</h4>
+          <p class="text-xs text-slate-500">Demo PNR: <strong class="text-slate-800" id="qr-pnr">BB-DEMO-88412</strong> (Not a valid live ticket)</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 max-w-sm mx-auto flex flex-col items-center gap-3">
+          <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" stroke-width="1.8">
+            <rect x="2" y="2" width="7" height="7"/><rect x="15" y="2" width="7" height="7"/>
+            <rect x="2" y="15" width="7" height="7"/><path d="M12 2v4M12 10v4M12 18v4M2 12h4M10 12h4M18 12h4M15 15h3v3h-3zM19 19h3v3h-3z"/>
+          </svg>
+          <div class="text-xs text-slate-700 space-y-0.5" id="qr-summary"></div>
+        </div>
+        <button onclick="closeSeatModal()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-6 py-2 rounded-xl text-sm">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">Sign in to BharatBus AI</h3>
+        <button onclick="closeAuthModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Role</label>
+          <select id="auth-role" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-semibold">
+            <option>Passenger</option>
+            <option>Driver</option>
+            <option>Administrator</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Email or Mobile</label>
+          <input type="text" id="auth-email" value="passenger@bharatbus.ai" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg">
+        </div>
+        <button onclick="handleDemoLogin()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl text-sm">Continue (Demo Login)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING AI TRAVEL CHATBOT -->
+  <div class="fixed bottom-5 right-5 z-40">
+    <!-- Chat Window -->
+    <div id="chat-window" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col fade-in" style="max-height: 460px;">
+      <div class="bg-brand-700 text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="bot" class="w-5 h-5"></i>
+          <div>
+            <div class="text-sm font-bold leading-tight">BharatBus AI Assistant</div>
+            <div class="text-[10px] text-blue-200">Answers using Demo Data</div>
+          </div>
+        </div>
+        <button onclick="toggleChat()" class="p-1 hover:bg-white/10 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div id="chat-messages" class="p-3.5 space-y-3 overflow-y-auto flex-1 bg-slate-50 text-xs" style="min-height: 220px; max-height: 280px;">
+        <div class="bg-white border border-slate-200 rounded-xl rounded-tl-none p-3 text-slate-700 shadow-sm">
+          Namaste! I'm your BharatBus AI assistant. Try asking:
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button onclick="sendQuickChat('Find the cheapest bus from Chennai to Bangalore')" class="bg-brand-50 text-brand-700 border border-brand-200 px-2 py-1 rounded-full text-[10px] font-semibold">Cheapest bus?</button>
+            <button onclick="sendQuickChat('Compare redBus and AbhiBus')" class="bg-brand-50 text-brand-700 border border-brand-200 px-2 py-1 rounded-full text-[10px] font-semibold">Compare redBus vs AbhiBus</button>
+            <button onclick="sendQuickChat('Find less crowded buses')" class="bg-brand-50 text-brand-700 border border-brand-200 px-2 py-1 rounded-full text-[10px] font-semibold">Less crowded buses</button>
+          </div>
+        </div>
+      </div>
+
+      <form onsubmit="handleChatSubmit(event)" class="p-2.5 bg-white border-t border-slate-200 flex gap-2">
+        <input type="text" id="chat-input" placeholder="Ask about prices, platforms, crowds..."
+          class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+        <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 rounded-xl"><i data-lucide="send" class="w-4 h-4"></i></button>
+      </form>
+    </div>
+
+    <!-- Floating Toggle Button -->
+    <button onclick="toggleChat()" class="ml-auto flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold px-4 py-3 rounded-full shadow-xl transition-transform hover:scale-105">
+      <i data-lucide="message-square-text" class="w-5 h-5"></i>
+      <span class="text-sm hidden sm:inline">AI Assistant</span>
+    </button>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl items-center gap-2 max-w-xs fade-in">
+    <i data-lucide="info" class="w-4 h-4 text-blue-400 shrink-0"></i>
+    <span id="toast-msg">Notification</span>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. MULTI-LANGUAGE DICTIONARY
+    // =========================================================================
+    const i18n = {
+      en: { nav_search: 'Search & Compare', nav_ai: 'AI Insights', nav_tracking: 'Live Tracking', nav_budget: 'Budget Planner', nav_safety: 'Safety & Pass', nav_admin: 'Admin / Driver', login: 'Login', hero_title: 'Compare Every Bus Across India in One Search', search_btn: 'Search Buses', from_label: 'From City', to_label: 'Destination City', date_label: 'Journey Date', pax_label: 'Pax', popular_routes: 'Popular Routes:' },
+      ta: { nav_search: 'தேடல் & ஒப்பீடு', nav_ai: 'AI நுண்ணறிவு', nav_tracking: 'நேரடி கண்காணிப்பு', nav_budget: 'பட்ஜெட் திட்டம்', nav_safety: 'பாதுகாப்பு & பாஸ்', nav_admin: 'நிர்வாகி / ஓட்டுநர்', login: 'உள்நுழைக', hero_title: 'இந்தியா முழுவதும் உள்ள பேருந்துகளை ஒரே தேடலில் ஒப்பிடுங்கள்', search_btn: 'பேருந்து தேடு', from_label: 'புறப்படும் நகரம்', to_label: 'சேரும் நகரம்', date_label: 'பயண தேதி', pax_label: 'பயணிகள்', popular_routes: 'பிரபல வழித்தடங்கள்:' },
+      hi: { nav_search: 'खोजें और तुलना करें', nav_ai: 'AI अंतर्दृष्टि', nav_tracking: 'लाइव ट्रैकिंग', nav_budget: 'बजट प्लानर', nav_safety: 'सुरक्षा और पास', nav_admin: 'एडमिन / ड्राइवर', login: 'लॉग इन', hero_title: 'एक ही खोज में भारत की सभी बसों की तुलना करें', search_btn: 'बस खोजें', from_label: 'कहाँ से', to_label: 'कहाँ तक', date_label: 'यात्रा तिथि', pax_label: 'यात्री', popular_routes: 'लोकप्रिय मार्ग:' },
+      te: { nav_search: 'శోధన & పోలిక', nav_ai: 'AI అంతర్దృష్టులు', nav_tracking: 'లైవ్ ట్రాకింగ్', nav_budget: 'బడ్జెట్ ప్లానర్', nav_safety: 'భద్రత & పాస్', nav_admin: 'అడ్మిన్ / డ్రైవర్', login: 'లాగిన్', hero_title: 'ఒకే శోధనలో భారతదేశంలోని అన్ని బస్సులను పోల్చండి', search_btn: 'బస్సులు వెతకండి', from_label: 'బయలుదేరే నగరం', to_label: 'గమ్యస్థానం', date_label: 'ప్రయాణ తేదీ', pax_label: 'ప్రయాణికులు', popular_routes: 'ప్రసిద్ధ మార్గాలు:' },
+      kn: { nav_search: 'ಹುಡುಕಿ & ಹೋಲಿಸಿ', nav_ai: 'AI ಒಳನೋಟಗಳು', nav_tracking: 'ಲೈವ್ ಟ್ರ್ಯಾಕಿಂಗ್', nav_budget: 'ಬಜೆಟ್ ಪ್ಲಾನರ್', nav_safety: 'ಸುರಕ್ಷತೆ & ಪಾಸ್', nav_admin: 'ಅಡ್ಮಿನ್ / ಡ್ರೈವರ್', login: 'ಲಾಗಿನ್', hero_title: 'ಒಂದೇ ಹುಡುಕಾಟದಲ್ಲಿ ಭಾರತದ ಎಲ್ಲಾ ಬಸ್‌ಗಳನ್ನು ಹೋಲಿಸಿ', search_btn: 'ಬಸ್ ಹುಡುಕಿ', from_label: 'ಎಲ್ಲಿಂದ', to_label: 'ಎಲ್ಲಿಗೆ', date_label: 'ಪ್ರಯಾಣ ದಿನಾಂಕ', pax_label: 'ಪ್ರಯಾಣಿಕರು', popular_routes: 'ಜನಪ್ರಿಯ ಮಾರ್ಗಗಳು:' },
+      ml: { nav_search: 'തിരയുക & താരതമ്യം', nav_ai: 'AI വിവരങ്ങൾ', nav_tracking: 'ലൈവ് ട്രാക്കിംഗ്', nav_budget: 'ബജറ്റ് പ്ലാനർ', nav_safety: 'സുരക്ഷ & പാസ്', nav_admin: 'അഡ്മിൻ / ഡ്രൈവർ', login: 'ലോഗിൻ', hero_title: 'ഒരു തിരയലിൽ ഇന്ത്യയിലെ എല്ലാ ബസുകളും താരതമ്യം ചെയ്യുക', search_btn: 'ബസ് തിരയുക', from_label: 'പുറപ്പെടുന്ന നഗരം', to_label: 'ലക്ഷ്യസ്ഥാനം', date_label: 'യാത്രാ തീയതി', pax_label: 'യാത്രക്കാർ', popular_routes: 'ജനപ്രിയ റൂട്ടുകൾ:' },
+      mr: { nav_search: 'शोधा आणि तुलना करा', nav_ai: 'AI माहिती', nav_tracking: 'लाईव्ह ट्रॅकिंग', nav_budget: 'बजेट प्लॅनर', nav_safety: 'सुरक्षा आणि पास', nav_admin: 'अॅडमिन / ड्रायव्हर', login: 'लॉगिन', hero_title: 'एकाच शोधात भारतातील सर्व बसेसची तुलना करा', search_btn: 'बस शोधा', from_label: 'कुठून', to_label: 'कुठे', date_label: 'प्रवास तारीख', pax_label: 'प्रवासी', popular_routes: 'लोकप्रिय मार्ग:' },
+      bn: { nav_search: 'অনুসন্ধান ও তুলনা', nav_ai: 'AI তথ্য', nav_tracking: 'লাইভ ট্র্যাকিং', nav_budget: 'বাজেট প্ল্যানার', nav_safety: 'নিরাপত্তা ও পাস', nav_admin: 'অ্যাডমিন / ড্রাইভার', login: 'লগইন', hero_title: 'একটি অনুসন্ধানেই ভারতের সমস্ত বাসের তুলনা করুন', search_btn: 'বাস খুঁজুন', from_label: 'যাত্রা শুরু', to_label: 'গন্তব্য', date_label: 'যাত্রার তারিখ', pax_label: 'যাত্রী', popular_routes: 'জনপ্রিয় রুট:' }
+    };
+
+    function changeLanguage(lang) {
+      const dict = i18n[lang] || i18n.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      showToast(`Language switched to ${lang.toUpperCase()} (Demo UI translation).`);
+    }
+
+    // =========================================================================
+    // 2. DEMO PLATFORM DATA (10+ Platforms)
+    // =========================================================================
+    const platforms = [
+      { id: 'redbus', name: 'redBus', color: 'bg-red-600', operator: 'Orange Tours & Travels', type: 'AC Sleeper', dep: '22:15', arr: '05:30', durationMins: 435, base: 780, convFee: 35, tax: 39, payFee: 12, discount: 60, rating: 4.5, seats: 14, wheelchair: false, womenFriendly: true, punctuality: 89, onTime: 86, avgDelay: 14, crowd: 'Yellow', cancellation: 'Free till 12 hrs prior' },
+      { id: 'abhibus', name: 'AbhiBus', color: 'bg-rose-500', operator: 'KPN Travels', type: 'Volvo', dep: '22:30', arr: '05:40', durationMins: 430, base: 760, convFee: 25, tax: 38, payFee: 10, discount: 95, rating: 4.3, seats: 11, wheelchair: true, womenFriendly: true, punctuality: 85, onTime: 82, avgDelay: 18, crowd: 'Green', cancellation: '50% refund till 6 hrs' },
+      { id: 'mmt', name: 'MakeMyTrip', color: 'bg-sky-600', operator: 'SRS Travels', type: 'AC Sleeper', dep: '21:45', arr: '05:15', durationMins: 450, base: 820, convFee: 45, tax: 41, payFee: 15, discount: 70, rating: 4.2, seats: 8, wheelchair: false, womenFriendly: false, punctuality: 80, onTime: 77, avgDelay: 24, crowd: 'Red', cancellation: 'Non-refundable' },
+      { id: 'paytm', name: 'Paytm Travel', color: 'bg-cyan-600', operator: 'Parveen Travels', type: 'Volvo', dep: '23:00', arr: '05:50', durationMins: 410, base: 790, convFee: 30, tax: 40, payFee: 0, discount: 100, rating: 4.6, seats: 16, wheelchair: true, womenFriendly: true, punctuality: 93, onTime: 91, avgDelay: 9, crowd: 'Green', cancellation: 'Free till 24 hrs prior' },
+      { id: 'intrcity', name: 'IntrCity SmartBus', color: 'bg-indigo-600', operator: 'IntrCity Lounge', type: 'Volvo', dep: '22:45', arr: '05:25', durationMins: 400, base: 850, convFee: 20, tax: 42, payFee: 0, discount: 80, rating: 4.8, seats: 12, wheelchair: true, womenFriendly: true, punctuality: 95, onTime: 94, avgDelay: 6, crowd: 'Green', cancellation: 'Free reschedule' },
+      { id: 'tnstc', name: 'TNSTC', color: 'bg-emerald-700', operator: 'TNSTC Ultra Deluxe', type: 'Semi-Sleeper', dep: '21:00', arr: '05:00', durationMins: 480, base: 495, convFee: 10, tax: 0, payFee: 5, discount: 0, rating: 3.9, seats: 22, wheelchair: false, womenFriendly: true, punctuality: 76, onTime: 72, avgDelay: 28, crowd: 'Red', cancellation: 'As per govt rules' },
+      { id: 'ksrtc', name: 'KSRTC', color: 'bg-orange-600', operator: 'KSRTC Airavat Club', type: 'Volvo', dep: '22:00', arr: '05:10', durationMins: 430, base: 740, convFee: 15, tax: 37, payFee: 0, discount: 40, rating: 4.7, seats: 9, wheelchair: true, womenFriendly: true, punctuality: 94, onTime: 92, avgDelay: 8, crowd: 'Yellow', cancellation: 'Easy govt cancellation' },
+      { id: 'apsrtc', name: 'APSRTC', color: 'bg-teal-700', operator: 'APSRTC Amaravati', type: 'AC Sleeper', dep: '21:30', arr: '05:20', durationMins: 470, base: 680, convFee: 12, tax: 34, payFee: 0, discount: 46, rating: 4.1, seats: 18, wheelchair: false, womenFriendly: true, punctuality: 84, onTime: 80, avgDelay: 19, crowd: 'Green', cancellation: 'Partial refund' },
+      { id: 'tsrtc', name: 'TSRTC', color: 'bg-amber-700', operator: 'TSRTC Garuda Plus', type: 'Semi-Sleeper', dep: '23:15', arr: '06:30', durationMins: 435, base: 610, convFee: 12, tax: 30, payFee: 5, discount: 25, rating: 4.0, seats: 19, wheelchair: false, womenFriendly: false, punctuality: 81, onTime: 78, avgDelay: 21, crowd: 'Yellow', cancellation: 'Partial refund' },
+      { id: 'msrtc', name: 'MSRTC', color: 'bg-slate-700', operator: 'MSRTC Shivneri', type: 'Volvo', dep: '22:10', arr: '05:35', durationMins: 445, base: 710, convFee: 15, tax: 35, payFee: 0, discount: 30, rating: 4.4, seats: 13, wheelchair: true, womenFriendly: true, punctuality: 88, onTime: 85, avgDelay: 15, crowd: 'Green', cancellation: 'As per govt rules' }
+    ].map(p => ({
+      ...p,
+      finalPrice: p.base + p.convFee + p.tax + p.payFee - p.discount
+    }));
+
+    let currentRoute = { from: 'Chennai', to: 'Bangalore' };
+    let selectedBus = null;
+    let selectedSeats = [];
+    let simRunning = true;
+    let simProgress = 52;
+
+    // =========================================================================
+    // 3. INITIALIZATION & TAB SWITCHING
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Set default date to tomorrow
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      document.getElementById('journey-date').value = tomorrow;
+
+      switchTab('search');
+      renderResults();
+      renderAIInsights();
+      calculateBudget();
+      lucide.createIcons();
+
+      // Start GPS demo simulation
+      setInterval(() => {
+        if (!simRunning) return;
+        simProgress = simProgress >= 95 ? 25 : simProgress + 1;
+        updateGPSSimulation();
+      }, 2200);
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab, .mobile-nav-tab').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tabId;
+        btn.classList.toggle('bg-brand-50', isActive);
+        btn.classList.toggle('text-brand-700', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 4. SEARCH & MULTI-PLATFORM COMPARISON
+    // =========================================================================
+    function swapCities() {
+      const f = document.getElementById('from-city');
+      const t = document.getElementById('to-city');
+      [f.value, t.value] = [t.value, f.value];
+    }
+
+    function quickRoute(from, to) {
+      document.getElementById('from-city').value = from;
+      document.getElementById('to-city').value = to;
+      currentRoute = { from, to };
+      renderResults();
+      showToast(`Comparing platforms for ${from} → ${to} (Demo Data)`);
+    }
+
+    function handleSearch(e) {
+      e.preventDefault();
+      currentRoute.from = document.getElementById('from-city').value;
+      currentRoute.to = document.getElementById('to-city').value;
+      renderResults();
+      showToast(`Updated fares for ${currentRoute.from} → ${currentRoute.to}`);
+    }
+
+    function formatDuration(mins) {
+      return `${Math.floor(mins / 60)}h ${mins % 60}m`;
+    }
+
+    function crowdBadge(level) {
+      if (level === 'Green') return `<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Less Crowded</span>`;
+      if (level === 'Yellow') return `<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Moderate</span>`;
+      return `<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Crowded</span>`;
+    }
+
+    function renderResults() {
+      document.getElementById('route-heading').textContent = `${currentRoute.from} → ${currentRoute.to}`;
+      const typeFilter = document.getElementById('filter-type').value;
+      const wheelchairOnly = document.getElementById('filter-wheelchair').checked;
+      const womenOnly = document.getElementById('filter-women').checked;
+      const sortBy = document.getElementById('sort-by').value;
+
+      let filtered = platforms.filter(p => {
+        if (typeFilter !== 'all' && p.type !== typeFilter) return false;
+        if (wheelchairOnly && !p.wheelchair) return false;
+        if (womenOnly && !p.womenFriendly) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'finalPrice') return a.finalPrice - b.finalPrice;
+        if (sortBy === 'rating') return b.rating - a.rating;
+        if (sortBy === 'duration') return a.durationMins - b.durationMins;
+        if (sortBy === 'punctuality') return b.punctuality - a.punctuality;
+        return 0;
+      });
+
+      document.getElementById('result-count').textContent = `Showing ${filtered.length} platform${filtered.length === 1 ? '' : 's'}`;
+
+      // Summary Strip
+      if (filtered.length > 0) {
+        const minP = Math.min(...filtered.map(p => p.finalPrice));
+        const maxP = Math.max(...filtered.map(p => p.finalPrice));
+        const cheapestObj = filtered.find(p => p.finalPrice === minP);
+        const diff = maxP - minP;
+        document.getElementById('savings-summary').innerHTML = `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+            <div class="text-[11px] font-bold text-emerald-700 uppercase">Cheapest Platform</div>
+            <div class="text-lg font-extrabold text-emerald-900 mt-0.5">${cheapestObj.name} · ₹${minP}</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+            <div class="text-[11px] font-bold text-slate-500 uppercase">Highest Final Price</div>
+            <div class="text-lg font-extrabold text-slate-900 mt-0.5">₹${maxP}</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+            <div class="text-[11px] font-bold text-slate-500 uppercase">Price Difference</div>
+            <div class="text-lg font-extrabold text-brand-700 mt-0.5">₹${diff}</div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5">
+            <div class="text-[11px] font-bold text-brand-700 uppercase">Potential Savings</div>
+            <div class="text-lg font-extrabold text-brand-900 mt-0.5">Up to ₹${diff}/seat</div>
+          </div>
+        `;
+      }
+
+      const list = document.getElementById('comparison-list');
+      const minPrice = filtered.length ? Math.min(...filtered.map(p => p.finalPrice)) : 0;
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">No buses match your current filters. Try clearing a filter above.</div>`;
+      } else {
+        list.innerHTML = filtered.map(p => {
+          const isCheapest = p.finalPrice === minPrice;
+          const totalFees = p.convFee + p.tax + p.payFee;
+          return `
+            <div class="bg-white rounded-2xl border ${isCheapest ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-slate-200'} shadow-sm hover:shadow-md transition-all p-4 sm:p-5">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Left Info -->
+                <div class="flex items-start gap-3.5">
+                  <div class="w-11 h-11 rounded-xl ${p.color} text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                    ${p.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-extrabold text-slate-900 text-base">${p.name}</span>
+                      ${isCheapest ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Cheapest</span>` : ''}
+                      ${p.womenFriendly ? `<span class="bg-pink-50 text-pink-700 border border-pink-200 text-[10px] font-bold px-2 py-0.5 rounded-full">Women-Friendly</span>` : ''}
+                      ${p.wheelchair ? `<span class="bg-blue-50 text-brand-700 border border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full">Wheelchair</span>` : ''}
+                    </div>
+                    <div class="text-xs text-slate-500 mt-0.5">${p.operator} · <strong>${p.type}</strong> · Punctuality: <strong class="text-slate-700">${p.punctuality}/100</strong></div>
+                    <div class="flex flex-wrap items-center gap-2 mt-2">
+                      <span class="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">★ ${p.rating}</span>
+                      ${crowdBadge(p.crowd)}
+                      <span class="text-[11px] text-slate-500">${p.seats} seats left · ${p.cancellation}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Center Timing -->
+                <div class="flex items-center gap-4 text-center px-2">
+                  <div>
+                    <div class="text-base font-extrabold text-slate-900">${p.dep}</div>
+                    <div class="text-[10px] text-slate-500 uppercase">${currentRoute.from}</div>
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <span class="text-[10px] font-semibold text-slate-500">${formatDuration(p.durationMins)}</span>
+                    <div class="w-16 sm:w-20 h-0.5 bg-slate-300 relative my-1">
+                      <span class="w-1.5 h-1.5 rounded-full bg-brand-600 absolute -left-0.5 -top-0.5"></span>
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute -right-0.5 -top-0.5"></span>
+                    </div>
+                    <span class="text-[10px] text-emerald-700 font-semibold">Direct</span>
+                  </div>
+                  <div>
+                    <div class="text-base font-extrabold text-slate-900">${p.arr}</div>
+                    <div class="text-[10px] text-slate-500 uppercase">${currentRoute.to}</div>
+                  </div>
+                </div>
+
+                <!-- Right Price & Actions -->
+                <div class="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-2 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+                  <div class="lg:text-right">
+                    <div class="text-[11px] text-slate-400 line-through">Base ₹${p.base}</div>
+                    <div class="text-2xl font-extrabold ${isCheapest ? 'text-emerald-700' : 'text-slate-900'} leading-none">₹${p.finalPrice}</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Final payable · Fees ₹${totalFees} · Off -₹${p.discount}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="toggleBreakdown('${p.id}')" class="text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-3 py-2 rounded-lg transition-colors">
+                      Fare Breakdown
+                    </button>
+                    <button onclick="openSeatModal('${p.id}')" class="text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 px-4 py-2 rounded-lg shadow-sm transition-colors">
+                      Select Seat
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Expandable Hidden Charges Detector -->
+              <div id="breakdown-${p.id}" class="hidden mt-4 pt-3 border-t border-dashed border-slate-200 bg-slate-50 rounded-xl p-3.5 text-xs">
+                <div class="font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+                  <i data-lucide="scan-search" class="w-4 h-4 text-brand-600"></i>
+                  Hidden Charges Detector — Transparent Fare Breakdown
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center">
+                  <div class="bg-white rounded-lg p-2 border border-slate-200"><div class="text-[10px] text-slate-500">Base Fare</div><div class="font-bold">₹${p.base}</div></div>
+                  <div class="bg-white rounded-lg p-2 border border-slate-200"><div class="text-[10px] text-slate-500">Conv. Fee</div><div class="font-bold text-amber-700">+₹${p.convFee}</div></div>
+                  <div class="bg-white rounded-lg p-2 border border-slate-200"><div class="text-[10px] text-slate-500">Taxes (GST)</div><div class="font-bold text-amber-700">+₹${p.tax}</div></div>
+                  <div class="bg-white rounded-lg p-2 border border-slate-200"><div class="text-[10px] text-slate-500">Payment Fee</div><div class="font-bold text-amber-700">+₹${p.payFee}</div></div>
+                  <div class="bg-white rounded-lg p-2 border border-slate-200"><div class="text-[10px] text-slate-500">Discount</div><div class="font-bold text-emerald-600">-₹${p.discount}</div></div>
+                  <div class="bg-brand-600 text-white rounded-lg p-2"><div class="text-[10px] text-blue-100">Final Payable</div><div class="font-extrabold">₹${p.finalPrice}</div></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Matrix Table
+      document.getElementById('matrix-tbody').innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-50 ${p.finalPrice === minPrice ? 'bg-emerald-50/50 font-semibold' : ''}">
+          <td class="px-4 py-3 font-bold text-slate-900">${p.name}</td>
+          <td class="px-4 py-3 text-slate-600">${p.type}</td>
+          <td class="px-4 py-3 text-slate-600">${p.dep} – ${p.arr}</td>
+          <td class="px-4 py-3 text-right">₹${p.base}</td>
+          <td class="px-4 py-3 text-right text-amber-700">+₹${p.convFee + p.tax + p.payFee}</td>
+          <td class="px-4 py-3 text-right text-emerald-600">-₹${p.discount}</td>
+          <td class="px-4 py-3 text-right font-extrabold ${p.finalPrice === minPrice ? 'text-emerald-700' : 'text-slate-900'}">₹${p.finalPrice}</td>
+          <td class="px-4 py-3 text-center">${p.seats}</td>
+        </tr>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function toggleBreakdown(id) {
+      document.getElementById(`breakdown-${id}`).classList.toggle('hidden');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. AI INSIGHTS
+    // =========================================================================
+    function renderAIInsights() {
+      const cheapest = [...platforms].sort((a, b) => a.finalPrice - b.finalPrice)[0];
+      const fastest = [...platforms].sort((a, b) => a.durationMins - b.durationMins)[0];
+      const bestRated = [...platforms].sort((a, b) => b.rating - a.rating)[0];
+      const mostReliable = [...platforms].sort((a, b) => b.punctuality - a.punctuality)[0];
+
+      document.getElementById('ai-current-price').textContent = `₹${cheapest.finalPrice}`;
+
+      const recs = [
+        { tag: 'Cheapest', icon: 'indian-rupee', color: 'text-emerald-700 bg-emerald-50 border-emerald-200', title: cheapest.name, val: `₹${cheapest.finalPrice}`, desc: 'Lowest final payable amount after fees & discounts.' },
+        { tag: 'Fastest', icon: 'zap', color: 'text-brand-700 bg-blue-50 border-blue-200', title: fastest.name, val: formatDuration(fastest.durationMins), desc: 'Shortest total journey duration on this route.' },
+        { tag: 'Best-Rated', icon: 'star', color: 'text-amber-700 bg-amber-50 border-amber-200', title: bestRated.name, val: `${bestRated.rating} ★`, desc: 'Highest verified passenger satisfaction score.' },
+        { tag: 'Most Reliable', icon: 'shield', color: 'text-indigo-700 bg-indigo-50 border-indigo-200', title: mostReliable.name, val: `${mostReliable.punctuality}/100`, desc: 'Top historical on-time arrival performance.' },
+        { tag: 'Best Value', icon: 'award', color: 'text-rose-700 bg-rose-50 border-rose-200', title: 'Paytm Travel', val: '₹760', desc: 'Balanced 4.6★ rating, low delay & free cancellation.' }
+      ];
+
+      document.getElementById('ai-rec-cards').innerHTML = recs.map(r => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${r.color}">
+              <i data-lucide="${r.icon}" class="w-3 h-3"></i> ${r.tag}
+            </span>
+            <div class="text-base font-extrabold text-slate-900 mt-2.5">${r.title}</div>
+            <div class="text-lg font-extrabold text-brand-700">${r.val}</div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">${r.desc}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('punctuality-tbody').innerHTML = platforms.slice(0, 6).map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-5 py-3 font-bold text-slate-900">${p.name} <span class="text-slate-400 font-normal">· ${p.operator}</span></td>
+          <td class="px-5 py-3">
+            <div class="flex items-center gap-2">
+              <div class="w-20 bg-slate-100 rounded-full h-2"><div class="h-2 rounded-full ${p.punctuality >= 90 ? 'bg-emerald-500' : p.punctuality >= 80 ? 'bg-brand-500' : 'bg-amber-500'}" style="width:${p.punctuality}%"></div></div>
+              <span class="font-bold">${p.punctuality}/100</span>
+            </div>
+          </td>
+          <td class="px-5 py-3 font-semibold">${p.onTime}%</td>
+          <td class="px-5 py-3 text-slate-600">${p.avgDelay} mins</td>
+          <td class="px-5 py-3">${crowdBadge(p.crowd)}</td>
+          <td class="px-5 py-3 font-semibold ${p.punctuality >= 90 ? 'text-emerald-700' : 'text-slate-700'}">${p.punctuality >= 90 ? 'Excellent' : p.punctuality >= 80 ? 'Good' : 'Moderate'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. SEAT SELECTION & QR TICKET MODAL
+    // =========================================================================
+    function openSeatModal(platformId) {
+      selectedBus = platforms.find(p => p.id === platformId);
+      selectedSeats = [];
+      document.getElementById('modal-bus-title').textContent = `${selectedBus.name} — ${selectedBus.operator}`;
+      document.getElementById('modal-bus-subtitle').textContent = `${currentRoute.from} → ${currentRoute.to} · ₹${selectedBus.finalPrice}/seat (Final Payable)`;
+      document.getElementById('seat-picker-view').classList.remove('hidden');
+      document.getElementById('qr-ticket-view').classList.add('hidden');
+
+      buildDeck('lower-deck-grid', 'L', [2, 6, 10], [4, 8]);
+      buildDeck('upper-deck-grid', 'U', [1, 5, 11], [3, 7]);
+      updateSeatTotals();
+
+      const modal = document.getElementById('seat-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function buildDeck(containerId, prefix, bookedIdx, ladiesIdx) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      for (let i = 1; i <= 12; i++) {
+        const seatId = `${prefix}${i}`;
+        const isBooked = bookedIdx.includes(i);
+        const isLadies = ladiesIdx.includes(i);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = seatId;
+        btn.disabled = isBooked;
+        btn.className = `seat-btn py-2 rounded-lg text-xs font-bold border ${
+          isBooked ? 'bg-slate-200 text-slate-400 border-slate-200 cursor-not-allowed' :
+          isLadies ? 'bg-pink-50 text-pink-700 border-pink-300' :
+          'bg-white text-slate-700 border-slate-300 hover:border-brand-500'
+        }`;
+        if (!isBooked) {
+          btn.onclick = () => toggleSeat(btn, seatId);
+        }
+        container.appendChild(btn);
+      }
+    }
+
+    function toggleSeat(btn, seatId) {
+      if (selectedSeats.includes(seatId)) {
+        selectedSeats = selectedSeats.filter(s => s !== seatId);
+        btn.classList.remove('bg-brand-600', 'text-white', 'border-brand-600');
+      } else {
+        if (selectedSeats.length >= 6) return showToast('Max 6 seats allowed per demo booking.');
+        selectedSeats.push(seatId);
+        btn.classList.add('bg-brand-600', 'text-white', 'border-brand-600');
+      }
+      updateSeatTotals();
+    }
+
+    function updateSeatTotals() {
+      document.getElementById('selected-seats-text').textContent = selectedSeats.length ? selectedSeats.join(', ') : 'None';
+      const total = selectedSeats.length * (selectedBus ? selectedBus.finalPrice : 0);
+      document.getElementById('selected-total-price').textContent = `₹${total}`;
+    }
+
+    function confirmDemoBooking() {
+      if (!selectedSeats.length) return showToast('Please select at least 1 seat.');
+      const total = selectedSeats.length * selectedBus.finalPrice;
+      document.getElementById('qr-pnr').textContent = `BB-DEMO-${Math.floor(10000 + Math.random() * 89999)}`;
+      document.getElementById('qr-summary').innerHTML = `
+        <div><strong>${selectedBus.name}</strong> · ${selectedBus.operator}</div>
+        <div>${currentRoute.from} → ${currentRoute.to}</div>
+        <div>Seats: <strong>${selectedSeats.join(', ')}</strong> · Total: <strong>₹${total}</strong></div>
+        <div class="text-slate-500">${document.getElementById('boarding-point').value}</div>
+      `;
+      document.getElementById('seat-picker-view').classList.add('hidden');
+      document.getElementById('qr-ticket-view').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSeatModal() {
+      const modal = document.getElementById('seat-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 7. SIMULATED GPS TRACKING
+    // =========================================================================
+    function toggleSimulation() {
+      simRunning = !simRunning;
+      const btn = document.getElementById('sim-toggle-btn');
+      btn.innerHTML = simRunning
+        ? `<i data-lucide="pause" class="w-3.5 h-3.5"></i> Pause Simulation`
+        : `<i data-lucide="play" class="w-3.5 h-3.5"></i> Resume Simulation`;
+      lucide.createIcons();
+    }
+
+    function updateGPSSimulation() {
+      document.getElementById('sim-progress').textContent = `${simProgress}%`;
+      const distLeft = Math.round(345 * (1 - simProgress / 100));
+      document.getElementById('sim-dist').textContent = `${distLeft} km`;
+      const minsLeft = Math.round(distLeft / 0.98);
+      document.getElementById('sim-time').textContent = formatDuration(minsLeft);
+      document.getElementById('sim-speed').textContent = `${60 + Math.floor(Math.random() * 18)} km/h`;
+
+      const offset = Math.round(620 * (1 - simProgress / 100));
+      document.getElementById('map-progress-path').setAttribute('stroke-dashoffset', offset);
+      const x = 40 + (520 * simProgress) / 100;
+      const y = 130 - (85 * simProgress) / 100;
+      document.getElementById('bus-marker').setAttribute('transform', `translate(${x}, ${y})`);
+    }
+
+    // =========================================================================
+    // 8. BUDGET PLANNER
+    // =========================================================================
+    function calculateBudget() {
+      const total = Number(document.getElementById('budget-total').value) || 0;
+      const food = Number(document.getElementById('budget-food').value) || 0;
+      const local = Number(document.getElementById('budget-local').value) || 0;
+      const luggage = Number(document.getElementById('budget-luggage').value) || 0;
+      const pax = Number(document.getElementById('budget-pax').value) || 1;
+
+      const fixedExtras = food + local + luggage;
+      const maxPerTicket = Math.max(0, Math.floor((total - fixedExtras) / pax));
+      const cheapest = Math.min(...platforms.map(p => p.finalPrice));
+      const remaining = total - fixedExtras - (cheapest * pax);
+
+      document.getElementById('budget-max-ticket').textContent = `₹${maxPerTicket}`;
+      const remEl = document.getElementById('budget-remaining');
+      remEl.textContent = `₹${remaining}`;
+      remEl.className = remaining >= 0 ? 'text-emerald-700 font-bold text-sm' : 'text-rose-600 font-bold text-sm';
+
+      const matches = platforms.filter(p => p.finalPrice <= maxPerTicket).sort((a, b) => a.finalPrice - b.finalPrice);
+      document.getElementById('budget-match-count').textContent = `${matches.length} option${matches.length === 1 ? '' : 's'} match`;
+
+      const container = document.getElementById('budget-results');
+      if (!matches.length) {
+        container.innerHTML = `<div class="text-sm text-slate-500 p-6 text-center bg-slate-50 rounded-xl">No demo buses fit within ₹${maxPerTicket}/ticket. Try increasing your budget.</div>`;
+        return;
+      }
+      container.innerHTML = matches.map(p => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:border-brand-300 bg-slate-50/50">
+          <div>
+            <div class="font-bold text-slate-900 text-sm">${p.name} · <span class="font-normal text-slate-600">${p.type}</span></div>
+            <div class="text-[11px] text-slate-500">${p.operator} · ★ ${p.rating} · Est. left after trip: <strong class="text-emerald-700">₹${total - fixedExtras - p.finalPrice * pax}</strong></div>
+          </div>
+          <div class="text-right">
+            <div class="font-extrabold text-brand-700">₹${p.finalPrice * pax}</div>
+            <div class="text-[10px] text-slate-500">${pax} pax total</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. SAFETY & STUDENT PASS
+    // =========================================================================
+    function triggerSOS() {
+      showToast('EMERGENCY SOS TRIGGERED (Demo). Dial 112 (Emergency) or 181 (Women Helpline) in a real situation.');
+    }
+    function copyShareLink() {
+      navigator.clipboard?.writeText('https://bharatbus.ai/track/DEMO-TN01AN4821').catch(() => {});
+      showToast('Live trip sharing link copied (Demo).');
+    }
+    function addTrustedContact() {
+      const name = document.getElementById('new-contact-name').value.trim();
+      const phone = document.getElementById('new-contact-phone').value.trim();
+      if (!name || !phone) return showToast('Enter both name and mobile number.');
+      const div = document.createElement('div');
+      div.className = 'flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 text-xs';
+      div.innerHTML = `<span><strong>${name}</strong> · ${phone}</span><span class="text-emerald-600 font-semibold">Added</span>`;
+      document.getElementById('contacts-list').appendChild(div);
+      document.getElementById('new-contact-name').value = '';
+      document.getElementById('new-contact-phone').value = '';
+      showToast('Trusted contact added (Demo).');
+    }
+    function updateStudentPass() {
+      document.getElementById('pass-preview-name').textContent = document.getElementById('pass-name').value || 'Student Name';
+      document.getElementById('pass-preview-college').textContent = document.getElementById('pass-college').value || 'College Name';
+      document.getElementById('pass-preview-route').textContent = document.getElementById('pass-route').value || 'Route';
+    }
+
+    // =========================================================================
+    // 10. AUTH MODAL & TOAST
+    // =========================================================================
+    function openAuthModal() {
+      const m = document.getElementById('auth-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeAuthModal() {
+      const m = document.getElementById('auth-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function handleDemoLogin() {
+      const role = document.getElementById('auth-role').value;
+      document.getElementById('auth-btn').innerHTML = `<i data-lucide="user-check" class="w-4 h-4"></i> <span class="hidden sm:inline">${role}</span>`;
+      lucide.createIcons();
+      closeAuthModal();
+      showToast(`Logged in as ${role} (Demo Session).`);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden'); t.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3200);
+    }
+
+    // =========================================================================
+    // 11. FLOATING AI TRAVEL CHATBOT
+    // =========================================================================
+    function toggleChat() {
+      document.getElementById('chat-window').classList.toggle('hidden');
+      lucide.createIcons();
+    }
+    function sendQuickChat(text) {
+      document.getElementById('chat-input').value = text;
+      handleChatSubmit({ preventDefault: () => {} });
+    }
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+
+      const box = document.getElementById('chat-messages');
+      box.innerHTML += `<div class="bg-brand-600 text-white rounded-xl rounded-tr-none p-2.5 ml-8 shadow-sm">${q}</div>`;
+
+      const ql = q.toLowerCase();
+      let reply = `Based on demo data for <strong>${currentRoute.from} → ${currentRoute.to}</strong>, the lowest final fare is <strong>TNSTC (₹510)</strong> for Semi-Sleeper and <strong>APSRTC (₹680)</strong> for AC Sleeper.`;
+      if (ql.includes('cheapest') || ql.includes('lowest')) {
+        const min = [...platforms].sort((a, b) => a.finalPrice - b.finalPrice)[0];
+        reply = `The cheapest option right now (Demo Data) is <strong>${min.name}</strong> at <strong>₹${min.finalPrice}</strong> final payable (${min.type}, ${min.operator}).`;
+      } else if (ql.includes('redbus') && ql.includes('abhibus')) {
+        const r = platforms.find(p => p.id === 'redbus');
+        const a = platforms.find(p => p.id === 'abhibus');
+        reply = `<strong>redBus:</strong> ₹${r.finalPrice} final (Base ₹${r.base}, Fees ₹${r.convFee+r.tax+r.payFee}, Off -₹${r.discount})<br><strong>AbhiBus:</strong> ₹${a.finalPrice} final (Base ₹${a.base}, Fees ₹${a.convFee+a.tax+a.payFee}, Off -₹${a.discount}).<br>AbhiBus is ₹${r.finalPrice - a.finalPrice} cheaper in this demo!`;
+      } else if (ql.includes('crowd')) {
+        const low = platforms.filter(p => p.crowd === 'Green').map(p => p.name).join(', ');
+        reply = `Less crowded buses (Green badge, Demo): <strong>${low}</strong>.`;
+      }
+
+      setTimeout(() => {
+        box.innerHTML += `<div class="bg-white border border-slate-200 rounded-xl rounded-tl-none p-2.5 mr-6 text-slate-700 shadow-sm">${reply}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 280);
+    }
+  </script>
+</body>
+</html>
